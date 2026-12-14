@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>本日の作業についてのアンケート｜Najico tech</title>
+<style>
+  :root { --blue:#0b5cab; --bg:#f4f7fb; --line:#d6dde8; --text:#1d2733; --sub:#5b6878; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"BIZ UDPGothic","Hiragino Sans","Meiryo",sans-serif; font-size:17px; line-height:1.6; }
+  .wrap { max-width:480px; margin:0 auto; padding:16px 16px 40px; }
+  header { text-align:center; margin:8px 0 16px; }
+  header .logo { font-weight:bold; color:var(--blue); letter-spacing:.05em; }
+  header h1 { font-size:21px; margin:4px 0; }
+  header p { margin:0; color:var(--sub); font-size:15px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .q { font-weight:bold; margin-bottom:10px; }
+  .q small { font-weight:normal; color:var(--sub); }
+  .stars { display:flex; justify-content:space-between; gap:6px; }
+  .stars button { flex:1; font-size:30px; padding:6px 0; border:1px solid var(--line); background:#fff; border-radius:10px; color:#c8ced8; }
+  .stars button.on { color:#f5a623; border-color:#f5a623; background:#fff8e8; }
+  .starlabel { text-align:center; color:var(--sub); font-size:14px; margin-top:6px; min-height:20px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips button { border:1px solid var(--line); background:#fff; border-radius:20px; padding:8px 14px; font-size:16px; color:var(--text); }
+  .chips button.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  textarea { width:100%; min-height:90px; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:8px; font-family:inherit; }
+  .radio label { display:block; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:8px; }
+  .radio input { transform:scale(1.3); margin-right:10px; }
+  .send { width:100%; font-size:19px; font-weight:bold; padding:16px; border:none; border-radius:12px; background:var(--blue); color:#fff; }
+  .send:disabled { background:#9fb3c8; }
+  .err { color:#c0392b; font-size:14px; min-height:20px; margin-top:6px; text-align:center; }
+  .done { display:none; text-align:center; }
+  .done h2 { font-size:22px; margin:8px 0; }
+  .gbtn { display:block; width:100%; padding:16px; border-radius:12px; background:#fff; border:2px solid var(--blue); color:var(--blue); font-weight:bold; font-size:18px; text-decoration:none; margin:14px 0 6px; }
+  .small { font-size:14px; color:var(--sub); }
+  .staff { font-size:14px; color:var(--sub); text-align:center; margin-top:4px; }
+  .stop { display:none; text-align:center; padding:40px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stop" id="stop"></div>
+
+  <div id="form">
+    <header>
+      <div class="logo">Najico tech</div>
+      <h1>本日の作業についてのアンケート</h1>
+      <p>1分で終わります。お名前・会社名は書かなくて大丈夫です。</p>
+      <div class="staff" id="staff"></div>
+    </header>
+
+    <div class="card">
+      <div class="q">1．本日の作業の満足度を教えてください</div>
+      <div class="stars" id="stars"></div>
+      <div class="starlabel" id="starLabel">星を押してください</div>
+    </div>
+
+    <div class="card">
+      <div class="q">2．よかった点 <small>（いくつでも。なければ空のままで）</small></div>
+      <div class="chips" id="good"></div>
+    </div>
+
+    <div class="card">
+      <div class="q">3．ひと言 <small>（任意）</small></div>
+      <textarea id="comment" maxlength="1000" placeholder="例：古いエアコンの交換を半日で終えてもらい、営業を止めずに済みました。"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="q">4．お客様の種類 <small>（載せるときの書き方に使います）</small></div>
+      <div class="radio" id="kind"></div>
+    </div>
+
+    <div class="card">
+      <div class="q">5．このひと言を、当社のホームページに<br>匿名で載せてもよろしいですか</div>
+      <div class="radio" id="ok"></div>
+      <div class="small">載せるときは、会社名・お名前・建物名は出しません。「<span id="kindShow">ビル管理会社のご担当者様</span>」とだけ書きます。</div>
+    </div>
+
+    <button class="send" id="send">送る</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="done" id="done">
+    <div class="card">
+      <h2>ありがとうございました</h2>
+      <p>いただいた声は、作業の改善に使わせていただきます。</p>
+      <p>よろしければ、Googleマップにも一言いただけると励みになります。<br>星だけでも大丈夫です。</p>
+      <a class="gbtn" id="gbtn" href="https://www.google.com/search?q=Najico+tech&amp;ludocid=5871296576025912426#lrd=0x6018895ae5a0d637:0x517b0920e0fde46a,3,,," target="_blank" rel="noopener">Googleに口コミを書く</a>
+      <div class="small">会社としてではなく、ご担当者さま個人の一言で結構です。<br>書かなくても問題ありません。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 送り先（会社のアカウントで公開した Apps Script）。ここには名前・答えを置かない。
+var API = 'https://script.google.com/macros/s/AKfycbx8ZGXDaQhnrCotvM52B71-M1DxsDe1OVhUlABRUV3M_K-zmYBI5byd6dtEyPwjC969/exec';
+var S = new URLSearchParams(location.search).get('s') || '';
+var LABELS = ['', '不満', 'やや不満', 'ふつう', '満足', 'とても満足'];
+var GOOD = ['説明が分かりやすい', '作業が早い', '仕上がりがきれい', 'あいさつ・礼儀', '片付けが丁寧', '時間どおり', '相談しやすい', '価格に納得'];
+var KINDS = ['ビル管理会社のご担当者様', '官公庁の施設ご担当者様', '店舗・事務所のお客様', '個人のお客様'];
+var star = 0, goods = [];
+
+function call(f, d) {
+  return fetch(API, { method: 'POST', body: JSON.stringify({ f: f, s: S, d: d }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' })
+    .then(function (r) { if (!r.ok) throw new Error('つながりませんでした'); return r.json(); })
+    .then(function (j) { if (j.e) throw new Error(j.e); return j.v; });
+}
+function stop(t) { document.getElementById('form').style.display = 'none'; var s = document.getElementById('stop'); s.textContent = t; s.style.display = 'block'; }
+function val(n) { var x = document.querySelector('input[name=' + n + ']:checked'); return x ? x.value : ''; }
+
+var s = document.getElementById('stars');
+for (var i = 1; i <= 5; i++) (function (i) {
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', '星' + i);
+  b.onclick = function () { star = i; [].forEach.call(s.children, function (c, j) { c.classList.toggle('on', j < i); }); document.getElementById('starLabel').textContent = LABELS[i]; };
+  s.appendChild(b);
+})(i);
+var g = document.getElementById('good');
+GOOD.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { var k = goods.indexOf(t); if (k >= 0) goods.splice(k, 1); else goods.push(t); b.classList.toggle('on'); }; g.appendChild(b); });
+function radios(id, list, name) {
+  var box = document.getElementById(id);
+  list.forEach(function (t, i) { var l = document.createElement('label'); var inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = t; if (name === 'kind' && i === 0) inp.checked = true; l.appendChild(inp); l.appendChild(document.createTextNode(t)); box.appendChild(l); });
+}
+radios('kind', KINDS, 'kind');
+radios('ok', ['はい、匿名で載せてよい', 'いいえ、載せないでほしい'], 'ok');
+document.getElementById('kind').onchange = function () { document.getElementById('kindShow').textContent = val('kind'); };
+
+if (!S) stop('このページは、担当者がお見せするQRから開いてください。');
+else call('who').then(function (n) { document.getElementById('staff').textContent = '担当：' + n + '（Najico tech）'; }, function (e) { if (/QR/.test(e.message)) stop(e.message); });
+
+document.getElementById('send').onclick = function () {
+  var err = document.getElementById('err'), btn = this;
+  if (!star) { err.textContent = '1の星を押してください'; return; }
+  if (!val('ok')) { err.textContent = '5の「載せてよいか」を選んでください'; return; }
+  err.textContent = ''; btn.disabled = true; btn.textContent = '送っています…';
+  call('send', { star: star, good: goods, comment: document.getElementById('comment').value.trim(), kind: val('kind'), ok: val('ok').indexOf('はい') === 0 ? 'はい' : 'いいえ' })
+    .then(function () {
+      document.getElementById('form').style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+      window.scrollTo(0, 0);
+    }, function (e) {
+      btn.disabled = false; btn.textContent = '送る';
+      err.textContent = (e && e.message && !/fetch|つながり/.test(e.message)) ? e.message : '送れませんでした。電波のよい所で、もう一度押してください。';
+    });
+};
+</script>
+</body>
+</html>
